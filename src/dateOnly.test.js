@@ -22,3 +22,25 @@ describe("calendar date persistence", () => {
     expect(result).toEqual({ days: [["2026-09-30", "9/30/2026"], ["2026-03-08", "3/8/2026"], ["2026-11-01", "11/1/2026"]], today: "2026-09-30" });
   });
 });
+
+describe("timestamp and calendar dates near midnight", () => {
+  it.each([
+    ["America/New_York", "2026-12-18T03:42:00.000Z", "2026-12-17"],
+    ["America/Los_Angeles", "2026-07-02T04:15:00+00:00", "2026-07-01"],
+    ["Asia/Kolkata", "2026-12-17T21:15:00Z", "2026-12-18"],
+    ["UTC", "2026-12-18T03:42:00.000Z", "2026-12-18"],
+  ])("renders review times and legacy validation timestamps in %s", (zone, stamp, expected) => {
+    const script = `import { decisionDay, timestampDay } from './src/dateOnly.js';
+      const draft = { framework_used: "Tarazu Validate", decision_date: "${stamp}" };
+      console.log(JSON.stringify([
+        timestampDay(draft.decision_date), decisionDay(draft),
+        decisionDay({ ...draft, decision_date: "2026-12-18T00:00:00+00:00" }),
+        decisionDay({ ...draft, decision_date: "2026-12-18" }),
+        decisionDay({ ...draft, framework_used: "RICE" }),
+        timestampDay("bad input"), timestampDay(null)
+      ]));`;
+    const result = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script],
+      { env: { ...process.env, TZ: zone }, encoding: "utf8" }));
+    expect(result).toEqual([expected, expected, "2026-12-18", "2026-12-18", stamp.slice(0, 10), "", ""]);
+  });
+});

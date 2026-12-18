@@ -8,7 +8,7 @@ import { DecisionFrame } from "./DecisionFrame";
 import { normalizeNextTest } from "../../lib/decision-plan";
 import { normalizeScoringSettings } from "../../lib/scoring-basis";
 import { validationBriefText } from "../../lib/decision-text";
-import { serializeDateOnly } from "../dateOnly";
+import { localToday, serializeDateOnly } from "../dateOnly";
 import { trackUsage } from "../../lib/usage-events";
 import {
   ASSUMPTION_CATEGORIES,
@@ -153,6 +153,7 @@ export const ValidateScreen = ({ scored = [], signals = [], productContext, onPr
         risks_accepted: "",
         expected_outcome: "",
         ...(frozenDraft.nextTest?.owner?.trim() ? { owner: frozenDraft.nextTest.owner.trim() } : {}),
+        decision_date: serializeDateOnly(localToday()),
         review_date: serializeDateOnly(frozenDraft.nextTest?.reviewDate),
         status: "draft",
         recommendation_snapshot: {

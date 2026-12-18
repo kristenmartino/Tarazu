@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { ValidateScreen } from "./ValidateScreen";
+import { localToday, serializeDateOnly } from "../dateOnly";
 import { dialog } from "./dialog";
 import { VALIDATE_DIMENSIONS } from "../validate/validationScore";
 vi.mock("../ThemeProvider", () => ({ useC: () => new Proxy({}, { get: () => "#556677" }) }));
@@ -19,6 +20,7 @@ describe("validation evidence and draft flow", () => {
     fireEvent.click(screen.getByRole("button", { name: /Save as Decision Draft/ }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     const payload = save.mock.calls[0][0];
+    expect(payload.decision_date).toBe(serializeDateOnly(localToday()));
     expect(payload.recommendation_snapshot).toMatchObject({ average: null, recommendation: "Assessment incomplete", scores: { problemSeverity: 5, evidenceStrength: null } });
     expect(payload.final_rationale).toContain("Evidence strength: Not assessed");
   });

@@ -5,7 +5,7 @@ import { Pill } from "./Pill";
 import { DecisionRationale, SourceBriefReference } from "./DecisionRationale";
 import { CopyDecisionBrief, DecisionReview } from "./DecisionReview";
 import { DecisionAtGlance } from "./DecisionAtGlance";
-import { dateOnly, localToday, serializeDateOnly, formatDateOnly } from "../dateOnly";
+import { dateOnly, decisionDay, localToday, serializeDateOnly, formatDateOnly } from "../dateOnly";
 
 const STATUS_OPTIONS = ["draft", "approved", "archived"];
 const emptyForm = () => ({ title: "", chosen_candidate_id: null, chosen_candidate_name: "", summary_rationale: "", final_rationale: "", framework_used: "RICE", tradeoffs_considered: "", risks_accepted: "", expected_outcome: "", owner: "", status: "draft", decision_date: localToday(), review_date: "" });
@@ -46,7 +46,7 @@ export const DecisionsScreen = ({ decisions, scored, onAdd, onUpdate, onDelete, 
         tradeoffs_considered: decision.tradeoffs_considered || "", risks_accepted: decision.risks_accepted || "",
         expected_outcome: decision.expected_outcome || "", owner: decision.owner || "",
         status: decision.status || "draft",
-        decision_date: dateOnly(decision.decision_date) || localToday(),
+        decision_date: decisionDay(decision) || localToday(),
         review_date: dateOnly(decision.review_date),
       });
       setEditingDecision(decision);
@@ -203,7 +203,7 @@ export const DecisionsScreen = ({ decisions, scored, onAdd, onUpdate, onDelete, 
                     <Pill color={statusColor} dimColor={statusColor + "20"} small>{d.status?.toUpperCase()}</Pill>
                   </span>
                   <span style={{ fontSize: 12, color: C.textMuted, fontFamily: "var(--mono)" }}>
-                    {d.decision_date ? formatDateOnly(d.decision_date) : ""}
+                    {d.decision_date ? formatDateOnly(decisionDay(d)) : ""}
                   </span>
                 </span>
                 {!isExpanded && d.chosen_candidate_name && (
