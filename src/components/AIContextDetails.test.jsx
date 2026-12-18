@@ -10,6 +10,8 @@ it('shows readable context and resolves reference names without raw JSON', () =>
   const {container} = render(<AIContextDetails context={context} />);
   expect(screen.getByText('One engineer')).toBeTruthy();
   expect(screen.getByText('Admin interviews')).toBeTruthy();
+  expect(screen.getByText('1 linked signal')).toBeTruthy();
+  expect(screen.getByText(/Context used: .*1 linked signal$/)).toBeTruthy();
   expect(container.querySelector('pre')).toBeNull();
   expect(container.textContent).not.toContain('signal-internal-123');
   expect(referenceLabel('signal:signal-internal-123',context)).toBe('Signal: Admin interviews');
@@ -21,6 +23,8 @@ it('shows application-calculated counts outside the collapsed context inspector'
     recommendation_snapshot:{validation_brief:{draft:{scores:{problemSeverity:4,evidenceStrength:2,buildFeasibility:4,strategicFit:4}}}},
   }]});
   render(<AIContextDetails context={context} />);
+  expect(screen.getByText('1 related recorded decision')).toBeTruthy();
+  expect(screen.getByText('0 linked signals')).toBeTruthy();
   const counts = screen.getByText('Recorded assessment: 4/7 dimensions assessed; 3 not assessed.');
   expect(counts.closest('details')).toBeNull();
   expect(screen.getByRole('region', {name:'Saved validation assessments'}).contains(counts)).toBe(true);

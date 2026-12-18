@@ -7,7 +7,7 @@ import "./scoring-ui.css";
 
 import { buildScoringContext } from "../../lib/scoring-context";
 import { ProductContext } from "./ProductContext";
-import { AIContextDetails } from "./AIContextDetails";
+import { AIContextDetails, linkedSignalCount } from "./AIContextDetails";
 import { trackUsage } from "../../lib/usage-events";
 
 import { normalizeCandidateBasis } from "../../lib/scoring-basis";
@@ -177,7 +177,7 @@ export const Form = ({ onAdd, onCancel, editFeature, productContext, onScoreEven
           {['reach', 'impact', 'confidence', 'effort'].map(dim => <ScoreCard key={dim} dimension={dim} value={{reach:r,impact:i,confidence:c,effort:e}[dim]} onChange={value => {setters[dim](value);setAccepted(prev => ({...prev,[dim]:false}));}} result={aiResults[dim]} loading={aiLoading} stale={stale} accepted={accepted[dim]} onAccept={() => acceptSuggestion(dim)} context={usedContext} claims={scoringBasis.claims} signals={availableSignals} onAddClaim={addClaim} settings={productContext?.scoring} basis={scoringBasis} onBasisClaimChange={id => chooseBasisClaim(dim, id)} />)}
         </div>
         <CandidateScoringBasis basis={scoringBasis} onChange={updateBasis} signals={availableSignals} />
-        <details style={{ fontSize: 14, lineHeight: 1.6 }}><summary style={{ cursor: 'pointer' }}>AI context & data sharing</summary><p>{6 - context.missing.length}/6 Strategy Brief fields and {context.evidence.length} linked signals available. Running AI shares the brief, score definitions, candidate claims, competing options, Signals and related decisions with Tarazu and Anthropic.</p><AIContextDetails context={usedContext} showAssessments={false} /></details>
+        <details style={{ fontSize: 14, lineHeight: 1.6 }}><summary style={{ cursor: 'pointer' }}>AI context & data sharing</summary><p>{6 - context.missing.length}/6 Strategy Brief fields and {linkedSignalCount(context.evidence.length)} available. Running AI shares the brief, score definitions, candidate claims, competing options, Signals and related decisions with Tarazu and Anthropic.</p><AIContextDetails context={usedContext} showAssessments={false} /></details>
         <details style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.6 }}>
           <summary style={{ cursor: "pointer", fontWeight: 600 }}>What scores mean</summary>
           <p>Each number is a band score on a 1–100 scale, not a user count, number of person-days, dollar value or probability. Reach describes the size of the affected audience, impact the benefit per user, confidence the strength of your evidence, and effort the work required. Agree on the same audience, time horizon, and score definitions when comparing candidates; a shared scale alone does not align different teams’ estimates.</p>
